@@ -518,16 +518,16 @@ def _raster(tri2, lo, shape, pitch):
     return occ
 
 
-_FACES = {}            # id(mesh) -> its flat faces' rectangles (the dear part of plates_of; a kind asks two or three times)
+_FACES = {}            # the mesh asked about last and its flat faces' rectangles (the dear part of plates_of; a kind asks two or three times)
 
 
 def plates_of(mesh, stop):
     """The mesh's big flat faces as plates: boxes turned about z, (cx, cy, cz, hx, hy, hz, yaw)."""
-    if id(mesh) not in _FACES:
-        _FACES.clear()                                      # (one mesh's at a time: ids are reused once a mesh is gone)
-        _FACES[id(mesh)] = _faces_of(mesh)
-    out = _FACES[id(mesh)]
-    return _plate_boxes(mesh, out, stop)
+    # (the mesh itself is held, not its id: an id is free for the next mesh once this one is gone, and a kind was then
+    # given the flat faces of the kind before it)
+    if _FACES.get('mesh') is not mesh:
+        _FACES['mesh'], _FACES['faces'] = mesh, _faces_of(mesh)
+    return _plate_boxes(mesh, _FACES['faces'], stop)
 
 
 def _faces_of(mesh):

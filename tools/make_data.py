@@ -7,12 +7,17 @@ types.json: tools/parse_netcfg.py's list of the game's types (from the network c
 with filediver: `filediver.exe -T network_config -o extracted`). cracked.txt: tools/crack_thin's "0xid name" lines.
 To know which ids need names: python3 tools/make_data.py types.json - --ids-only > ids.txt
 then: cc -O3 -fopenmp -o crack_thin tools/crack_thin.c && ./crack_thin - < ids.txt > cracked.txt
+A names file may also be a data file of ours (a path ending .lua: every name in it is taken), so after a patch:
+    python3 tools/make_data.py types.json src/data_generated.lua --ids-only > new_ids.txt     # only the new ids
+    ./crack_thin - < new_ids.txt > cracked_new.txt                                            # ~15 min on 4 cores
+    python3 tools/make_data.py types.json src/data_generated.lua,cracked_new.txt src/data_generated.lua --build <id>
 
 The engine knows a type or field only by a 32-bit hash of its name (murmur64(name) >> 32), so any string with that
 hash works as its name: the stand-in names are such strings. Reading only fields a type declares keeps every
 engine call one the game accepts.
 """
 import json
+import re
 import sys
 
 # the fields NarrowHUD reads, by role: letter (in the per-type role string), field id
@@ -54,27 +59,63 @@ def others_of(types):
     return [t for t in types if ROLES['carry'][1] in t['fields'] and t['id'] not in ids]
 
 
+def ref_type(types):
+    # the field type that holds another object's id, by its index in the config's table of field types: the type of
+    # the player's avatar field. The index moves between builds (108 on 26088801 and 26251122, 112 on 26926980)
+    pl = next(t for t in types if t['id'] == PLAYER)
+    return pl['types'][pl['fields'].index(PLAYER_FIELDS['avatar'])]
+
+
 def needed_ids(types):
     weapons, packs = chosen(types)
     weapons = weapons + others_of(types)
     ids = {t['id'] for t in weapons + packs} | {PLAYER, AVATAR}
     ids |= {f for _, f in ROLES.values()} | set(PLAYER_FIELDS.values()) | set(AVATAR_FIELDS.values())
     ids |= {f for t in weapons + packs for f in t['fields']}        # every field, for the research log
-    ids |= {f for t in types if t['id'] == AVATAR for f, ty in zip(t['fields'], t['types']) if ty == 108}
+    ids |= {f for t in types if t['id'] == AVATAR for f, ty in zip(t['fields'], t['types']) if ty == ref_type(types)}
     return sorted(ids)
+
+
+def names_in_data(path):
+    # the stand-in names a data file of ours already holds (src/data_generated.lua): every id it names. The names of
+    # one build hold for the next (a name is only a string with that hash), so only new ids need the search
+    src = open(path).read()
+    names = {int(i, 16): n for i, n in re.findall(r'id = "([0-9a-f]{8})", name = "([^"]+)"', src)}
+    m = re.search(r'player = \{ id = "\w+", name = "[^"]+", avatar = "([^"]+)"', src)
+    names[PLAYER_FIELDS['avatar']] = m.group(1)
+    m = re.search(r'avatar = \{ id = "\w+", name = "[^"]+", grenades = "([^"]+)", stims = "([^"]+)", refs = "([^"]*)"', src)
+    names[AVATAR_FIELDS['grenades']], names[AVATAR_FIELDS['stims']] = m.group(1), m.group(2)
+    for ref in m.group(3).split():
+        names[int(ref.split(':')[0], 16)] = ref.split(':')[1]
+    for key in ('weapons', 'backpacks', 'others', 'fieldnames'):
+        block = json.loads('"' + re.search(r'  %s = "((?:[^"\\]|\\.)*)",' % key, src).group(1) + '"')
+        for line in block.split('\n'):
+            parts = line.split()
+            if len(parts) >= 2:
+                names[int(parts[0], 16)] = parts[1]
+    return names
+
+
+def names_of(paths):
+    names = {}
+    for path in paths.split(','):
+        if path.endswith('.lua'):
+            names.update(names_in_data(path))
+            continue
+        for line in open(path):
+            parts = line.split()
+            if len(parts) == 2 and parts[1] != '(none)':
+                names[int(parts[0], 16)] = parts[1]
+    return names
 
 
 def main():
     types = json.load(open(sys.argv[1]))
     if '--ids-only' in sys.argv:
-        print('\n'.join('%08x' % i for i in needed_ids(types)))
+        known = names_of(sys.argv[2]) if sys.argv[2] != '-' else {}      # (given names: only the ids without one)
+        print('\n'.join('%08x' % i for i in needed_ids(types) if i not in known))
         return
-    names = {}
-    for path in sys.argv[2].split(','):
-        for line in open(path):
-            parts = line.split()
-            if len(parts) == 2 and parts[1] != '(none)':
-                names[int(parts[0], 16)] = parts[1]
+    names = names_of(sys.argv[2])
     missing = [i for i in needed_ids(types) if i not in names]
     if missing:
         raise SystemExit(f'{len(missing)} ids have no stand-in name yet (see --ids-only)')
@@ -98,7 +139,7 @@ def main():
     # the avatar's fields that hold another object's id (type 108, as the player's avatar field): its backpack and
     # weapons, by the research log
     av = next(t for t in types if t['id'] == AVATAR)
-    refs = [f for f, ty in zip(av['fields'], av['types']) if ty == 108]
+    refs = [f for f, ty in zip(av['fields'], av['types']) if ty == ref_type(types)]
     out.append('  avatar = { id = "%08x", name = %s, grenades = %s, stims = %s, refs = %s },' % (
         AVATAR, json.dumps(names[AVATAR]), json.dumps(names[AVATAR_FIELDS['grenades']]),
         json.dumps(names[AVATAR_FIELDS['stims']]), json.dumps(' '.join('%08x:%s' % (f, names[f]) for f in refs))))

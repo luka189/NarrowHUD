@@ -1,5 +1,16 @@
 # Changelog
 
+## 3.1.2
+
+- **For the game's December update** (Steam build 26926980): runs without "Any game version", and knows the
+  update's 24 new weapon types.
+- The **Aim spread** moves again, and with it the aim opacity and every "while aiming" rule (the drop line's, the
+  parts' Show rules, the sniper crosshair): the update had left the mod blind to aiming.
+- The game's own mode icons (fire mode, ammo kind, zeroing, rate of fire) show the right picture again: the
+  Railgun's UNSAFE drew a buckshot icon after the update.
+- The HUD hides again in a driver's or pilot's seat and while the weapon wheel is open, and the drop and throw
+  lines stay away in a vehicle seat.
+
 ## 3.1.0
 
 - **NEW: lines stop on the world.** The drop and throw lines end on what they would hit — a boulder, a cliff, a

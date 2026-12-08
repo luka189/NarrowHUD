@@ -91,6 +91,22 @@ N.FNAME_AIM = FNAME['95c46304']
 -- (luka's Maelstrom tank, 2026-11-07: its gun 9df87863 shows as a weapon of ours); the FRV's turrets (66f5d393,
 -- 0df6deff) are open and stay. 13_main's rule
 N.ENCLOSED_GUNS = { ['9df87863'] = true }
+-- (3.1.1) Where the flags block's bits are, by the game's version. The update luka played on 2026-12-08
+-- (stingray:47447) put a new flag into word 1 at bit 36 or 37 (his FRV seat: 34 and 35 stayed, 37 and 39 read as 38
+-- and 40, the always-set 50 as 51), which moved every flag above it up one, word 2's with them (the aim 18 > 19,
+-- the wheel 22 > 23), and a second one into word 2 between the wheel and the seat (the seat 50 > 52, the hellpod's
+-- 55 > 57). The seat's role, word 1 bits 28-31, is below both and stayed. His log: the aim bit's old place read a
+-- steady 0, which says "not aiming" over the aim button, so the Aim spread, the aim opacity and the "while aiming"
+-- rules never saw an aim. The two builds NarrowHUD knew before keep the old places; any other is taken for newer.
+-- (The view bit's 49 is from the shift alone: he wasn't in first person in that log.)
+local FLAGS_BEFORE = { ['stingray:46659 e176252a3ac4eb5436b25e7cef665a8c71afa243'] = true, ['stingray:46805 437a3d445f9df7662b60086ac8ae3c65b5c95da6'] = true }
+local FB = FLAGS_BEFORE[N.game_build.id or ''] and { view = 48, ads = 18, wheel = 22, seat = 50 } or { view = 49, ads = 19, wheel = 23, seat = 52 }
+-- bit n (0 the lowest) of a 64-bit word read as 16 hex digits: 0 or 1, nil when it isn't such a word
+local function flag(w, n)
+  if type(w) ~= 'string' or #w ~= 16 then return nil end
+  local d = 16 - math.floor(n / 4)
+  return math.floor((tonumber(w:sub(d, d), 16) or 0) / 2 ^ (n % 4)) % 2
+end
 local st8 = { at = -100, aim = 0, emote = -1, strat = false, goid = nil, armor = nil, armor_at = -100, view = nil, ads = nil, wheel = nil, role = nil }
 local function strat_held()
   local k = N.keys and N.keys.strat
@@ -121,34 +137,34 @@ local function read_state(s, now)
     st8.aim = a
   end
   -- (2.0.1) your Helldiver's flags block 6ff0e58a, three 64-bit words as hex strings, read every 0.1 s like the
-  -- rest. Word 1 bit 48: first person (luka's 2026-10-31 log: 8 of 8 flips within 0.1 s of the camera test, the
+  -- rest (3.1.1: the places by the game's version, FB above; the numbers here are 7.2.2's). Word 1 bit 48: first
+  -- person (luka's 2026-10-31 log: 8 of 8 flips within 0.1 s of the camera test, the
   -- Sightliner and the Maxigun). Word 2 bit 18 (0x40000): aiming, as a state — set while the aim is held or toggled
   -- on, through a swap to first person and back, cleared when the aim ends; the stance field 95c46304 stayed 0
   -- through all of it, so it's the signal for toggle-aim players, for whom the aim button isn't held. Both nil
   -- when the field can't be read (the camera and the button decide then, as before).
   local f = call('avatar.flags', 'GameSession.game_object_field', s, av, FNAME['6ff0e58a'] or 'gz3n3yj')
   local w1, w2 = type(f) == 'table' and f[1], type(f) == 'table' and f[2]
-  local view = type(w1) == 'string' and #w1 == 16 and (tonumber(w1:sub(4, 4), 16) or 0) % 2 or nil
-  local ads = type(w2) == 'string' and #w2 == 16 and math.floor((tonumber(w2:sub(12, 12), 16) or 0) / 4) % 2 or nil
+  local view, ads = flag(w1, FB.view), flag(w2, FB.ads)
   -- (2.1.1) word 2 bit 22 (0x400000): the weapon settings wheel is open (luka's 2026-11-01 log: six opens, each with
   -- it and with the Helldiver's cd889dbc going 90 > 122; nothing else set it)
-  local wheel = type(w2) == 'string' and #w2 == 16 and math.floor((tonumber(w2:sub(11, 11), 16) or 0) / 4) % 2 or nil
+  local wheel = flag(w2, FB.wheel)
   if wheel ~= st8.wheel then
-    if cfg.research and (st8.wheel ~= nil or wheel ~= nil) then log('research: wheel bit (6ff0e58a word 2, bit 22) %s > %s', tostring(st8.wheel), tostring(wheel)) end
+    if cfg.research and (st8.wheel ~= nil or wheel ~= nil) then log('research: wheel bit (6ff0e58a word 2, bit %d) %s > %s', FB.wheel, tostring(st8.wheel), tostring(wheel)) end
     st8.wheel = wheel
   end
   if view ~= st8.view then
     if cfg.research and (st8.view ~= nil or view ~= nil) then
       local cam = N.first_person and N.first_person()
-      log('research: view bit (6ff0e58a word 1, bit 48) %s > %s; the camera says %s person, hand pose %s', tostring(st8.view), tostring(view), cam and 'first' or 'third', tostring(N.hand and N.hand.grip))
+      log('research: view bit (6ff0e58a word 1, bit %d) %s > %s; the camera says %s person, hand pose %s', FB.view, tostring(st8.view), tostring(view), cam and 'first' or 'third', tostring(N.hand and N.hand.grip))
     end
     st8.view = view
   end
   -- (2.4.7) word 2 bit 50: in a vehicle seat (HUDdle 0.7.1's note from Blast & Trajectory Markers and Universal
   -- Trajectory Indicator; ours to confirm in the research log): no drop or throw line there
-  local seat = type(w2) == 'string' and #w2 == 16 and math.floor((tonumber(w2:sub(4, 4), 16) or 0) / 4) % 2 or nil
+  local seat = flag(w2, FB.seat)
   if seat ~= st8.seat then
-    if cfg.research and (st8.seat ~= nil or seat ~= nil) then log('research: seat bit (6ff0e58a word 2, bit 50) %s > %s; hand pose %s', tostring(st8.seat), tostring(seat), tostring(N.hand and N.hand.grip)) end
+    if cfg.research and (st8.seat ~= nil or seat ~= nil) then log('research: seat bit (6ff0e58a word 2, bit %d) %s > %s; hand pose %s', FB.seat, tostring(st8.seat), tostring(seat), tostring(N.hand and N.hand.grip)) end
     st8.seat = seat
   end
   -- (2.5.24, luka's nine seats of 2026-11-07) word 1's ninth hex digit (bits 28-31) is the seat's role while the
@@ -173,7 +189,7 @@ local function read_state(s, now)
   end
   if ads ~= st8.ads then
     if cfg.research and (st8.ads ~= nil or ads ~= nil) then
-      log('research: aim bit (6ff0e58a word 2, bit 18) %s > %s; the aim button %s, stance %s, hand pose %s', tostring(st8.ads), tostring(ads), tostring(N.input and N.input.aiming), tostring(st8.aim), tostring(N.hand and N.hand.grip))
+      log('research: aim bit (6ff0e58a word 2, bit %d) %s > %s; the aim button %s, stance %s, hand pose %s', FB.ads, tostring(st8.ads), tostring(ads), tostring(N.input and N.input.aiming), tostring(st8.aim), tostring(N.hand and N.hand.grip))
     end
     st8.ads = ads
   end

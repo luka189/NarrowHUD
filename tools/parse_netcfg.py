@@ -5,7 +5,8 @@
 
 The types are one after the other, each:
     u32 type id (thin hash), u32 ?, u32 ?, u32 0, u32 0, u32 n, n x u32 field type index, u32 n, n x u32 field id, u32 ?
-(learnt on the 2026-10-22 build: 1,884 types from 0x52b42 to 0xb6da2, no gaps). Ids are thin hashes:
+(learnt on the 2026-10-22 build: 1,884 types from 0x52b42 to 0xb6da2, no gaps; the start is not aligned:
+odd on build 26926980). Ids are thin hashes:
 murmur64(name) >> 32.
 """
 import json
@@ -37,7 +38,7 @@ def records(d):
             out.append(r)
             p = r['end']
         else:
-            p += 2
+            p += 1      # (2026-12-08, build 26926980: the types start at an odd offset; a step of 2 found none)
     return out
 
 

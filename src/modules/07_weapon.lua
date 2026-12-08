@@ -10,6 +10,10 @@ local MODE_NAMES = { [1] = 'AUTO', [2] = 'SEMI', [3] = 'BURST', [4] = 'VOLLEY', 
 -- content/ui/mission/hud/weapon_function/firemode_single is 3efff09cd12fb89a). Each entry: the page texture's id
 -- and the sprite's uv rectangle on it; drawn with chef.bitmap_uv, nothing shipped. The rectangles move when
 -- Arrowhead repacks an atlas: rerun the tool after a patch and compare.
+-- (3.1.2) Repacked in the update of 2026-12 (Steam build 26926980; luka: "the fire mode icon for the railgun was the
+-- wrong icon" — its UNSAFE drew the buckshot at the burst's old place, its SAFE the HE at the single's): 30 of the
+-- 32 rectangles here moved (burst_fire's on page 7b1eef stayed, the all-barrels has none), the pictures themselves
+-- as they were (the inks hold). The rectangles below are that build's, from his run of the tool (research/atlas/sprites.json).
 -- (3.0.10, luka: "the bounding boxes for these icons are 2x the size of the icons they show" — alignment by ink)
 -- ink = { l, t, r, b }: the drawn pixels' bounds as fractions of the sprite's square, from the top-left (the mode
 -- sprites carry a lot of padding: a fire mode's bullets fill 0.48 x 0.17 of theirs). Measured from the atlas
@@ -19,45 +23,45 @@ N.ATLAS = {
   -- (2048x1024 BC1, 4 mips) and 7b1eef (256x256); the sixth value is the sprite's id (the path's murmur64), which
   -- also names the game's own icon material for it (the mask shader: black is empty, R and G the icon's white, B
   -- its shadow; HD2Runtime's finding). Drawn in game 2026-10-28: every one of these, through that material.
-  AUTO     = { 'f9a3f22a93eedcbd', 0.223388671875, 0.2265625, 0.254638671875, 0.2890625, '6115051c9558c50e', ink = { 0.250, 0.266, 0.734, 0.734 } },
-  SEMI     = { 'f9a3f22a93eedcbd', 0.943115234375, 0.1640625, 0.974365234375, 0.2265625, '3efff09cd12fb89a', ink = { 0.250, 0.422, 0.734, 0.594 } },
-  BURST    = { 'f9a3f22a93eedcbd', 0.786865234375, 0.1640625, 0.818115234375, 0.2265625, '131742904d846798', ink = { 0.250, 0.375, 0.734, 0.625 } },
-  VOLLEY   = { 'f9a3f22a93eedcbd', 0.634521484375, 0.0078125, 0.665771484375, 0.0703125, '16413ee2e6725687', ink = { 0.250, 0.203, 0.750, 0.812 } },
+  AUTO     = { 'f9a3f22a93eedcbd', 0.301513671875, 0.2265625, 0.332763671875, 0.2890625, '6115051c9558c50e', ink = { 0.250, 0.266, 0.734, 0.734 } },
+  SEMI     = { 'f9a3f22a93eedcbd', 0.496826171875, 0.2265625, 0.528076171875, 0.2890625, '3efff09cd12fb89a', ink = { 0.250, 0.422, 0.734, 0.594 } },
+  BURST    = { 'f9a3f22a93eedcbd', 0.340576171875, 0.2265625, 0.371826171875, 0.2890625, '131742904d846798', ink = { 0.250, 0.375, 0.734, 0.625 } },
+  VOLLEY   = { 'f9a3f22a93eedcbd', 0.809326171875, 0.2421875, 0.840576171875, 0.3046875, '16413ee2e6725687', ink = { 0.250, 0.203, 0.750, 0.812 } },
   -- (2.0.19) the Variable's TOTAL (all barrels): the sprite's id from its path (weapon_function/firemode_all_barrels)
   -- — the game's icon material by that id draws nothing (luka, 2.0.19: "+" in the log, no icon on screen), so this
   -- one is our own texture (art/icons/all_barrels.svg, tex: 08_draw_kit's icon_texture, as the stim's), 2.0.20
   ALL_BARRELS = { 'f9a3f22a93eedcbd', 0, 0, 0, 0, 'ad2ec8830fa5a193', tex = 'all_barrels', ink = { 0.172, 0.227, 0.832, 0.785 } },
-  UNDERBARREL = { 'f9a3f22a93eedcbd', 0.301513671875, 0.2265625, 0.332763671875, 0.2890625, 'b019df1ca8b6d4a2', ink = { 0.156, 0.297, 0.859, 0.688 } },
-  UNDERBARREL_SHOTGUN = { 'f9a3f22a93eedcbd', 0.947021484375, 0.0859375, 0.978271484375, 0.1484375, '067bb0962f896bbb', ink = { 0.203, 0.375, 0.797, 0.625 } },
-  UNDERBARREL_FLAMER = { 'f9a3f22a93eedcbd', 0.340576171875, 0.2265625, 0.371826171875, 0.2890625, 'cd87fdddec2a6bfc', ink = { 0.281, 0.203, 0.703, 0.797 } },
-  APHET    = { 'f9a3f22a93eedcbd', 0.379638671875, 0.1484375, 0.410888671875, 0.2109375, 'f8ede5f922c05cb6', ink = { 0.234, 0.375, 0.766, 0.625 } },
-  FLAK     = { 'f9a3f22a93eedcbd', 0.457763671875, 0.1484375, 0.489013671875, 0.2109375, '9dcc0312a14e11e6', ink = { 0.344, 0.250, 0.672, 0.750 } },
-  FRAG     = { 'f9a3f22a93eedcbd', 0.496826171875, 0.1484375, 0.528076171875, 0.2109375, '8dc0ec9ce217ab7f', ink = { 0.250, 0.250, 0.750, 0.750 } },
-  HEAT     = { 'f9a3f22a93eedcbd', 0.630615234375, 0.1640625, 0.661865234375, 0.2265625, '4b867645db9f364e', ink = { 0.250, 0.281, 0.750, 0.719 } },
-  HE       = { 'f9a3f22a93eedcbd', 0.535888671875, 0.1484375, 0.567138671875, 0.2109375, '081dcaf42dc2ecbb', ink = { 0.281, 0.250, 0.719, 0.750 } },
-  FLECHETTE = { 'f9a3f22a93eedcbd', 0.712646484375, 0.0859375, 0.743896484375, 0.1484375, '3b975896bc689499', ink = { 0.375, 0.266, 0.625, 0.734 } },
-  STUN     = { 'f9a3f22a93eedcbd', 0.708740234375, 0.1640625, 0.739990234375, 0.2265625, '2d9268907fb9420e', ink = { 0.297, 0.172, 0.703, 0.766 } },
-  LASER    = { 'f9a3f22a93eedcbd', 0.829833984375, 0.0078125, 0.861083984375, 0.0703125, 'c1028550c62fc4fa', ink = { 0.250, 0.438, 0.750, 0.594 } },
-  NO_LASER = { 'f9a3f22a93eedcbd', 0.790771484375, 0.0078125, 0.822021484375, 0.0703125, 'a9f9bf81827c51e5', ink = { 0.250, 0.422, 0.750, 0.578 } },
-  GUIDED   = { '10a0814c0fad8650', 0.6328125, 0.578125, 0.6953125, 0.703125, '7db70e669d8034c9', ink = { 0.219, 0.219, 0.781, 0.766 } },
-  UNGUIDED = { '10a0814c0fad8650', 0.7109375, 0.578125, 0.7734375, 0.703125, 'bc7975e05284cf57', ink = { 0.219, 0.219, 0.781, 0.766 } },
-  DEPLOY   = { '10a0814c0fad8650', 0.8671875, 0.578125, 0.9296875, 0.703125, '38adabc6a32af014', ink = { 0.328, 0.234, 0.688, 0.781 } },
-  DETONATE = { '10a0814c0fad8650', 0.7890625, 0.578125, 0.8515625, 0.703125, '55374383474193f8', ink = { 0.234, 0.234, 0.781, 0.781 } },
-  AIRSTRIKE = { '10a0814c0fad8650', 0.2421875, 0.578125, 0.3046875, 0.703125, 'f83f6f461ed94e4b', ink = { 0.250, 0.234, 0.734, 0.766 } },
+  UNDERBARREL = { 'f9a3f22a93eedcbd', 0.692138671875, 0.2421875, 0.723388671875, 0.3046875, 'b019df1ca8b6d4a2', ink = { 0.156, 0.297, 0.859, 0.688 } },
+  UNDERBARREL_SHOTGUN = { 'f9a3f22a93eedcbd', 0.770263671875, 0.2421875, 0.801513671875, 0.3046875, '067bb0962f896bbb', ink = { 0.203, 0.375, 0.797, 0.625 } },
+  UNDERBARREL_FLAMER = { 'f9a3f22a93eedcbd', 0.731201171875, 0.2421875, 0.762451171875, 0.3046875, 'cd87fdddec2a6bfc', ink = { 0.281, 0.203, 0.703, 0.797 } },
+  APHET    = { 'f9a3f22a93eedcbd', 0.747802734375, 0.1640625, 0.779052734375, 0.2265625, 'f8ede5f922c05cb6', ink = { 0.234, 0.375, 0.766, 0.625 } },
+  FLAK     = { 'f9a3f22a93eedcbd', 0.825927734375, 0.1640625, 0.857177734375, 0.2265625, '9dcc0312a14e11e6', ink = { 0.344, 0.250, 0.672, 0.750 } },
+  FRAG     = { 'f9a3f22a93eedcbd', 0.904052734375, 0.1640625, 0.935302734375, 0.2265625, '8dc0ec9ce217ab7f', ink = { 0.250, 0.250, 0.750, 0.750 } },
+  HEAT     = { 'f9a3f22a93eedcbd', 0.574951171875, 0.171875, 0.606201171875, 0.234375, '4b867645db9f364e', ink = { 0.250, 0.281, 0.750, 0.719 } },
+  HE       = { 'f9a3f22a93eedcbd', 0.943115234375, 0.1640625, 0.974365234375, 0.2265625, '081dcaf42dc2ecbb', ink = { 0.281, 0.250, 0.719, 0.750 } },
+  FLECHETTE = { 'f9a3f22a93eedcbd', 0.864990234375, 0.1640625, 0.896240234375, 0.2265625, '3b975896bc689499', ink = { 0.375, 0.266, 0.625, 0.734 } },
+  STUN     = { 'f9a3f22a93eedcbd', 0.907958984375, 0.0859375, 0.939208984375, 0.1484375, '2d9268907fb9420e', ink = { 0.297, 0.172, 0.703, 0.766 } },
+  LASER    = { 'f9a3f22a93eedcbd', 0.751708984375, 0.0078125, 0.782958984375, 0.0703125, 'c1028550c62fc4fa', ink = { 0.250, 0.438, 0.750, 0.594 } },
+  NO_LASER = { 'f9a3f22a93eedcbd', 0.712646484375, 0.0078125, 0.743896484375, 0.0703125, 'a9f9bf81827c51e5', ink = { 0.250, 0.422, 0.750, 0.578 } },
+  GUIDED   = { '10a0814c0fad8650', 0.2421875, 0.578125, 0.3046875, 0.703125, '7db70e669d8034c9', ink = { 0.219, 0.219, 0.781, 0.766 } },
+  UNGUIDED = { '10a0814c0fad8650', 0.0078125, 0.734375, 0.0703125, 0.859375, 'bc7975e05284cf57', ink = { 0.219, 0.219, 0.781, 0.766 } },
+  DEPLOY   = { '10a0814c0fad8650', 0.0859375, 0.578125, 0.1484375, 0.703125, '38adabc6a32af014', ink = { 0.328, 0.234, 0.688, 0.781 } },
+  DETONATE = { '10a0814c0fad8650', 0.1640625, 0.578125, 0.2265625, 0.703125, '55374383474193f8', ink = { 0.234, 0.234, 0.781, 0.781 } },
+  AIRSTRIKE = { '10a0814c0fad8650', 0.0078125, 0.578125, 0.0703125, 0.703125, 'f83f6f461ed94e4b', ink = { 0.250, 0.234, 0.734, 0.766 } },
   BURST_FIRE = { '7b1eef337fc5f1bf', 0.0625, 0.0625, 0.5625, 0.5625, '62d0512daebb0be0', ink = { 0.328, 0.234, 0.672, 0.766 } },
   -- (1.5.47) a scope's zeroing step (weapon_function/zeroing_low, _medium, _high on the mission HUD page)
-  ZEROING_LOW    = { 'f9a3f22a93eedcbd', 0.223388671875, 0.1484375, 0.254638671875, 0.2109375, '6be28cced767bb52', ink = { 0.234, 0.234, 0.766, 0.766 } },
-  ZEROING_MEDIUM = { 'f9a3f22a93eedcbd', 0.262451171875, 0.1484375, 0.293701171875, 0.2109375, '46271d0b4ce4136c', ink = { 0.234, 0.234, 0.766, 0.766 } },
-  ZEROING_HIGH   = { 'f9a3f22a93eedcbd', 0.591552734375, 0.09375, 0.622802734375, 0.15625, 'a2ab43e85546f79a', ink = { 0.234, 0.234, 0.766, 0.766 } },
+  ZEROING_LOW    = { 'f9a3f22a93eedcbd', 0.829833984375, 0.0859375, 0.861083984375, 0.1484375, '6be28cced767bb52', ink = { 0.234, 0.234, 0.766, 0.766 } },
+  ZEROING_MEDIUM = { 'f9a3f22a93eedcbd', 0.868896484375, 0.0859375, 0.900146484375, 0.1484375, '46271d0b4ce4136c', ink = { 0.234, 0.234, 0.766, 0.766 } },
+  ZEROING_HIGH   = { 'f9a3f22a93eedcbd', 0.790771484375, 0.0859375, 0.822021484375, 0.1484375, 'a2ab43e85546f79a', ink = { 0.234, 0.234, 0.766, 0.766 } },
   -- (3.0.6, luka) the rate-of-fire setting's step (weapon_function/rof_low, _medium, _high, the same page;
   -- research/atlas/sprites.json)
-  ROF_LOW    = { 'f9a3f22a93eedcbd', 0.907958984375, 0.0078125, 0.939208984375, 0.0703125, '52bbfc5a70359393', ink = { 0.312, 0.406, 0.703, 0.578 } },
-  ROF_MEDIUM = { 'f9a3f22a93eedcbd', 0.947021484375, 0.0078125, 0.978271484375, 0.0703125, 'c7546fc9c7b6db4e', ink = { 0.266, 0.406, 0.734, 0.578 } },
-  ROF_HIGH   = { 'f9a3f22a93eedcbd', 0.868896484375, 0.0078125, 0.900146484375, 0.0703125, 'f03c671b15d01a6b', ink = { 0.250, 0.422, 0.766, 0.594 } },
+  ROF_LOW    = { 'f9a3f22a93eedcbd', 0.829833984375, 0.0078125, 0.861083984375, 0.0703125, '52bbfc5a70359393', ink = { 0.312, 0.406, 0.703, 0.578 } },
+  ROF_MEDIUM = { 'f9a3f22a93eedcbd', 0.868896484375, 0.0078125, 0.900146484375, 0.0703125, 'c7546fc9c7b6db4e', ink = { 0.266, 0.406, 0.734, 0.578 } },
+  ROF_HIGH   = { 'f9a3f22a93eedcbd', 0.790771484375, 0.0078125, 0.822021484375, 0.0703125, 'f03c671b15d01a6b', ink = { 0.250, 0.422, 0.766, 0.594 } },
   -- unnamed sprites that look like the HUD's stim, stims and grenade icons (the stim page isn't loaded in a mission)
-  stim     = { '18edbed388a3d706', 0.155517578125, 0.89208984375, 0.171142578125, 0.92333984375, 'a0e91aa5aab7b94d' },   -- 64 px
-  stims    = { '1667261d881bd08a', 0.94921875, 0.4169921875, 0.98046875, 0.4482421875, '55decfa1c7de5d20' },             -- 128 px
-  grenade  = { 'f9a3f22a93eedcbd', 0.095947265625, 0.76171875, 0.111572265625, 0.79296875, 'e1ebfa9b2ca0963c' },         -- 64 px
+  stim     = { '18edbed388a3d706', 0.7666015625, 0.489013671875, 0.7822265625, 0.504638671875, 'a0e91aa5aab7b94d' },   -- 64 px
+  stims    = { '1667261d881bd08a', 0.861328125, 0.408203125, 0.892578125, 0.439453125, '55decfa1c7de5d20' },             -- 128 px
+  grenade  = { 'f9a3f22a93eedcbd', 0.518310546875, 0.77734375, 0.533935546875, 0.80859375, 'e1ebfa9b2ca0963c' },         -- 64 px
 }
 -- the words of what's shown -> the sprite the game's HUD uses for them (the fire modes; the weapon's own modes: the
 -- WASP's BURST is burst_fire, its ARTILLERY the airstrike, the Airburst's CLUSTER the frag; the Railgun's SAFE the

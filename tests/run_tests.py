@@ -1865,36 +1865,38 @@ def main():
     hk2 = [l for l in r.eval('logs').values() if l.startswith('the HUD back (the hide key)')]
     check('the hide key: pressed, nothing drawn (%s, %d rects) and said (%d); pressed again, back (%s, %d)' % (t6, len(vb), len(hk), t7, len(hk2)),
           t6 == '' and len(vb) == 0 and len(hk) == 1 and t7.startswith('45') and len(hk2) == 1)
-    # (2.5.24, luka's nine seats) in a vehicle: the flags block's word 2 bit 50 (seated) with word 1's ninth digit
+    # (2.5.24, luka's nine seats) in a vehicle: the flags block's seat bit (3.1.1: word 2 bit 52, the words as his
+    # 2026-12-08 log has them; bit 50 before the game's update) with word 1's ninth digit
     # the role — 2 the driver: hidden; 1 a passenger: shown; 8 the exosuit's pilot: hidden; the F9 row off: shown
-    r.execute("""OBJ[2].fields['gz3n3yj'] = { '000400ac2000060a', '0004000000000000', '0000000000000000' } run(0.5)""")
+    r.execute("""OBJ[2].fields['gz3n3yj'] = { '0008014c2000060a', '0010000000000000', '0000000000000000' } run(0.5)""")
     v_drv = r.eval('texts()')
     role_said = [l for l in r.eval('logs').values() if l.startswith('research: seat role')]
-    r.execute("""OBJ[2].fields['gz3n3yj'] = { '000400ac1000060a', '0004000000000000', '0000000000000000' } run(0.5)""")
+    r.execute("""OBJ[2].fields['gz3n3yj'] = { '0008014c1000060a', '0010000000000000', '0000000000000000' } run(0.5)""")
     v_pas = r.eval('texts()')
-    r.execute("""OBJ[2].fields['gz3n3yj'] = { '000400a08000020a', '0004000000000000', '0000000000000000' } run(0.5)""")
+    r.execute("""OBJ[2].fields['gz3n3yj'] = { '000801508000000a', '0010000000000000', '0000000000000000' } run(0.5)""")
     v_exo = r.eval('texts()')
     # (2.5.25) a gunner (4) with the GL shown: the FRV's open turret case — shown; with the Maelstrom's enclosed gun
     # 9df87863 shown it would hide (the type set; the GL here is not in it)
-    r.execute("""OBJ[2].fields['gz3n3yj'] = { '000400ac4000060a', '0004000000000000', '0000000000000000' } run(0.5)""")
+    r.execute("""OBJ[2].fields['gz3n3yj'] = { '0008014c4000060a', '0010000000000000', '0000000000000000' } run(0.5)""")
     v_gun = r.eval('texts()')
     r.execute("""CHANGE.hide_vehicle(false) run(0.5)""")
     v_off = r.eval('texts()')
-    r.execute("""CHANGE.hide_vehicle(true) OBJ[2].fields['gz3n3yj'] = { '000400000000060a', '0000000000000000', '0000000000000000' } run(0.5)""")
+    r.execute("""CHANGE.hide_vehicle(true) OBJ[2].fields['gz3n3yj'] = { '000800000000060a', '0000000000000000', '0000000000000000' } run(0.5)""")
     v_out = r.eval('texts()')
     check('in a vehicle: the driver hidden (%s; role said %d), a passenger shown (%s), the exosuit\'s pilot hidden (%s), a gunner with an open gun shown (%s), the row off: shown (%s), out again: shown (%s)' % (
           v_drv, len(role_said), v_pas, v_exo, v_gun, v_off, v_out),
           v_drv == '' and len(role_said) >= 1 and v_pas.startswith('45') and v_exo == '' and v_gun.startswith('45') and v_off.startswith('45') and v_out.startswith('45'))
-    # (2.1.1) the weapon settings wheel: the flags block's word 2 bit 22 (luka's log, six opens), its own row
-    r.execute("""OBJ[2].fields['gz3n3yj'] = { '000400000000060a', '0000000000400000', '0000000000000000' } run(0.5)""")
+    # (2.1.1) the weapon settings wheel: the flags block's wheel bit (luka's log, six opens), its own row
+    # (3.1.1: word 2 bit 23, three opens in his 2026-12-08 log; bit 22 before the game's update)
+    r.execute("""OBJ[2].fields['gz3n3yj'] = { '000800000000060a', '0000000000800000', '0000000000000000' } run(0.5)""")
     w1, r1 = r.eval('texts()'), r.eval('count("rect")')
-    r.execute("""OBJ[2].fields['gz3n3yj'] = { '000400000000060a', '0000000000000000', '0000000000000000' } run(0.3)""")
+    r.execute("""OBJ[2].fields['gz3n3yj'] = { '000800000000060a', '0000000000000000', '0000000000000000' } run(0.3)""")
     w2 = r.eval('texts()')
     wl = [l for l in r.eval('logs').values() if l.startswith('research: wheel bit')]
-    r.execute("""CHANGE.hide_wheel(false) OBJ[2].fields['gz3n3yj'] = { '000400000000060a', '0000000000400000', '0000000000000000' } run(0.5)""")
+    r.execute("""CHANGE.hide_wheel(false) OBJ[2].fields['gz3n3yj'] = { '000800000000060a', '0000000000800000', '0000000000000000' } run(0.5)""")
     w3 = r.eval('texts()')
     r.execute("""CHANGE.hide_wheel(true) OBJ[2].fields['gz3n3yj'] = nil run(0.3)""")
-    check('hidden while the weapon settings wheel is open (word 2 bit 22) [%s / %s], the vitals too (%d rects), not with its row off [%s]; logged %s' % (w1, w2, r1, w3, wl[:2]),
+    check('hidden while the weapon settings wheel is open (word 2 bit 23) [%s / %s], the vitals too (%d rects), not with its row off [%s]; logged %s' % (w1, w2, r1, w3, wl[:2]),
           w1 == '' and r1 == 0 and w2.startswith('45') and w3.startswith('45') and len(wl) >= 2 and '> 1' in wl[-2] and '1 > 0' in wl[-1])   # (2.5.24: the vehicle test before it logs the bit's first read too)
     # the stim timer: a stim used (the count down) shows a green line shrinking over 4 s; 6 s with an armour that has
     # the Med-Kit passive (the CM-09 Bonesnapper, 1c6c05fa, from HD2Runtime's armour catalog)
@@ -2140,10 +2142,10 @@ def main():
     zs = [l[4] for l in ls if l[7] == 236 and l[10] == 170]
     check('GL-21 in hand: a drop line of %d segments, from z %.1f down to %.1f' % (len(zs), zs[0] if zs else 0, zs[-1] if zs else 0),
           len(zs) >= 15 and 0.3 < zs[0] < 0.7 and max(zs) < 1.5 and zs[-1] < -10 and all(zs[i] >= zs[i + 1] for i in range(5, len(zs) - 1)))
-    # (2.4.7, HUDdle 0.7.1's idea 3) no drop line in a vehicle seat (your Helldiver's flags word 2, bit 50), nor while
+    # (2.4.7, HUDdle 0.7.1's idea 3) no drop line in a vehicle seat (your Helldiver's flags word 2, bit 52 since 3.1.1), nor while
     # you sprint (not aiming, your stamina falling: the line set to Always here); back after
     def dl(): return len([l for l in r.eval('lines()').values() if l[7] == 236 and l[10] == 170])
-    r.execute('''OBJ[2].fields['gz3n3yj'] = { '0000000000000000', '0004000000000000', '0000000000000000' } run(0.5)''')
+    r.execute('''OBJ[2].fields['gz3n3yj'] = { '0000000000000000', '0010000000000000', '0000000000000000' } run(0.5)''')
     seated = dl()
     r.execute('''OBJ[2].fields['gz3n3yj'] = { '0000000000000000', '0000000000000000', '0000000000000000' } run(0.5)''')
     back = dl()
@@ -2895,18 +2897,21 @@ def main():
     r.execute('WPOS = { U = { 0.4, 3, 0.4 } } CHANGE.reticle_when(1) run(0.3)')
     check('Sniper crosshair, Always: from the hip (%d), still none in first person (%d)' % (always_hip, always_fp), always_hip == 10 and always_fp == 0)
     # (2.0.1) the game's own bits decide where they read: the Helldiver's flags block 6ff0e58a (stand-in name gz3n3yj;
-    # word 2 bit 18 = aiming as a state (a toggled aim, the button up: the ring shows), word 1 bit 48 =
-    # first person (the ring goes, whatever the camera says); and the research lines on each flip
-    r.execute('''AIM = false WPOS = { U = { 0.4, 3, 0.4 } } OBJ[2].fields['gz3n3yj'] = { '000400000000020a', '0000000000040000', '0000000000000000' } run(0.3)''')
+    # the aim bit = aiming as a state (a toggled aim, the button up: the ring shows), the view bit = first person (the
+    # ring goes, whatever the camera says); and the research lines on each flip
+    # (3.1.1, luka's log of 2026-12-08, stingray:47447) the game's update put a flag in at word 1 bit 36 and another
+    # in word 2: the aim is word 2 bit 19 (his aimed word 2 read 0000000000080000 and the old place a steady 0, which
+    # said "not aiming" over the button: no Aim spread), the view word 1 bit 49. The old places: the 7.2.2 test below
+    r.execute('''AIM = false WPOS = { U = { 0.4, 3, 0.4 } } OBJ[2].fields['gz3n3yj'] = { '000800000000060a', '0000000000080000', '0000000000000000' } run(0.3)''')
     bit_ads = r.eval(mid)
-    r.execute('''OBJ[2].fields['gz3n3yj'] = { '000500000000020a', '0000000000040000', '0000000000000000' } run(0.3)''')
+    r.execute('''OBJ[2].fields['gz3n3yj'] = { '000a00000000060a', '0000000000080000', '0000000000000000' } run(0.3)''')
     bit_fp = r.eval(mid)
-    r.execute('''AIM = true OBJ[2].fields['gz3n3yj'] = { '000400000000020a', '0000000000000000', '0000000000000000' } run(0.3)''')
+    r.execute('''AIM = true OBJ[2].fields['gz3n3yj'] = { '000800000000060a', '0000000000000000', '0000000000000000' } run(0.3)''')
     bit_off = r.eval(mid)
     logs = list(r.eval('logs').values())
     check('the aim bit set, the button up: the ring (%d); the view bit set, the camera behind you: none (%d); the aim bit clear, the button held: none (%d)' % (bit_ads, bit_fp, bit_off),
           bit_ads == 10 and bit_fp == 0 and bit_off == 0)
-    check('research lines on the bits', any('aim bit (6ff0e58a word 2, bit 18) nil > 1' in l for l in logs) and any('view bit (6ff0e58a word 1, bit 48) 0 > 1' in l for l in logs))
+    check('research lines on the bits', any('aim bit (6ff0e58a word 2, bit 19) nil > 1' in l for l in logs) and any('view bit (6ff0e58a word 1, bit 49) 0 > 1' in l for l in logs))
     r.execute('''OBJ[2].fields['gz3n3yj'] = nil AIM = false run(0.3)''')
     # (2.0.1) the Maxigun (b3246bb7): the ring and dot in first person, where the game draws none; not in third
     r = lua51.LuaRuntime()
@@ -4870,10 +4875,10 @@ def main():
     check('the Arbitrator (its rounds field moved) not shown [%s]' % rt14b.eval('texts()'), '45' not in rt14b.eval('texts()'))
 
     rt15 = lua51.LuaRuntime()
-    rt15.execute("BUILD_ID = 'stingray:46805 437a3d445f9df7662b60086ac8ae3c65b5c95da6'")
+    rt15.execute("BUILD_ID = 'stingray:47447 91554db30f4e24af73aa9b286d220c27960fd8f9'")
     setup(rt15)
     rt15.execute('run(3)')
-    check('the game version it was made for (7.2.2): shown [%s]' % rt15.eval('texts()'), '45' in rt15.eval('texts()')
+    check('the game version it was made for (Steam 26926980): shown [%s]' % rt15.eval('texts()'), '45' in rt15.eval('texts()')
           and any("as NarrowHUD's data" in l for l in rt15.eval('logs').values()))
     # (1.5.70) the game's pause / settings screen (the game shows its own cursor): the HUD fades out, back when it closes
     rt15.execute('CURSOR = true run(1)')
@@ -4897,7 +4902,20 @@ def main():
     rt15.execute('CURSOR = false run(0.5)')
     check('the menu seen: the HUD and the vitals fade together over about 5 frames, the same factor each frame (%s), both gone after (%d draws)' % (fade, gone),
           3 <= len(fade) <= 8 and all(abs(h - v) < 1e-6 for h, v, _ in fade) and fade[0][2] > 0 and gone == 0)
-    # (7.2.1, the build before: its engine string is still in BUILDS but its Steam build isn't the data's: the
+    # (3.1.1) on 7.2.2 the flags are where they were: the aim word 2 bit 18, the wheel bit 22, the seat bit 50, the view
+    # word 1 bit 48 (the research lines name the places read); the newer game's aim bit set there says nothing
+    # (3.1.2: 7.2.2 is no longer the data's version, so with the option on)
+    rt15c = lua51.LuaRuntime()
+    rt15c.execute("BUILD_ID = 'stingray:46805 437a3d445f9df7662b60086ac8ae3c65b5c95da6'")
+    setup(rt15c)
+    rt15c.execute('''CHANGE.any_build(true) run(3) logs = {} OBJ[2].fields['gz3n3yj'] = { '000400000000060a', '0000000000080000', '0000000000000000' } run(0.3)
+      OBJ[2].fields['gz3n3yj'] = { '000500000000060a', '0004000000440000', '0000000000000000' } run(0.3)''')
+    old = [l for l in rt15c.eval('logs').values() if ' bit (6ff0e58a' in l]
+    check('7.2.2: the flags read at their old places (%s)' % [l[10:48] for l in old],
+          any('aim bit (6ff0e58a word 2, bit 18) nil > 0' in l for l in old) and any('aim bit (6ff0e58a word 2, bit 18) 0 > 1' in l for l in old)
+          and any('wheel bit (6ff0e58a word 2, bit 22) 0 > 1' in l for l in old) and any('seat bit (6ff0e58a word 2, bit 50) 0 > 1' in l for l in old)
+          and any('view bit (6ff0e58a word 1, bit 48) 0 > 1' in l for l in old))
+    # (7.2.1, two builds before: its engine string is still in BUILDS but its Steam build isn't the data's: the
     # version check runs, and with no field moved it keeps every type)
     rt15b = lua51.LuaRuntime()
     rt15b.execute("BUILD_ID = 'stingray:46659 e176252a3ac4eb5436b25e7cef665a8c71afa243'")

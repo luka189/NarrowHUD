@@ -139,6 +139,8 @@ end
 local BUILDS = {
   ['stingray:46659 e176252a3ac4eb5436b25e7cef665a8c71afa243'] = '26088801',   -- 2026-10-22 (7.2.1)
   ['stingray:46805 437a3d445f9df7662b60086ac8ae3c65b5c95da6'] = '26251122',   -- 2026-10-29 (7.2.2: one new type, no field moved)
+  -- 2026-12-08: 71 new types (24 of them weapons), 5 gone, no field NarrowHUD reads moved; the Helldiver's flags did (12_vitals)
+  ['stingray:47447 91554db30f4e24af73aa9b286d220c27960fd8f9'] = '26926980',
 }
 local game_build = { id = nil, known = nil }
 do
